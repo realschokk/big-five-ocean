@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Большая пятёрка (Big Five / OCEAN) — научный тест личности</title>
+  <meta name="description" content="Научно признанный тест личности Big Five (OCEAN) на основе IPIP-50: 5 шкал, наглядный профиль и готовый экспорт результатов в Gemini для персонального разбора.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <main class="container">
+    <header class="topbar">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <span class="brand-badge">OCEAN</span>
+        <span class="brand-title">Big Five</span>
+      </div>
+      <div class="topbar-meta">IPIP-50 · Научная методика</div>
+    </header>
+
+    <!-- ЭКРАН 1: ПРИВЕТСТВИЕ -->
+    <section id="introView" class="view active">
+      <div class="hero-card">
+        <div class="pill">Психометрика без эзотерики</div>
+        <h1>Большая пятёрка <span class="accent-text">(Big Five / OCEAN)</span></h1>
+        <p class="lead">
+          Единственный тест личности, который реально признают учёные, в отличие от всякой попсовой соционики и MBTI.
+          Разложит вас по пяти шкалам: открытость новому, добросовестность, экстраверсия, доброжелательность и нейротизм
+          (то есть насколько у кого кукуха склонна к панике).
+        </p>
+        <p class="lead-sub">
+          Помогает понять, почему один хочет в пятницу тусить до утра, а второй — сдохнуть под пледом.
+        </p>
+
+        <div class="ocean-grid">
+          <div class="ocean-chip" style="--c: #8b5cf6">
+            <strong>O</strong>
+            <div>
+              <span>Открытость новому</span>
+              <small>любознательность vs практичность</small>
+            </div>
+          </div>
+          <div class="ocean-chip" style="--c: #10b981">
+            <strong>C</strong>
+            <div>
+              <span>Добросовестность</span>
+              <small>план и порядок vs спонтанность</small>
+            </div>
+          </div>
+          <div class="ocean-chip" style="--c: #f59e0b">
+            <strong>E</strong>
+            <div>
+              <span>Экстраверсия</span>
+              <small>движ с людьми vs тишина дома</small>
+            </div>
+          </div>
+          <div class="ocean-chip" style="--c: #ec4899">
+            <strong>A</strong>
+            <div>
+              <span>Доброжелательность</span>
+              <small>эмпатия и компромисс vs прямолинейность</small>
+            </div>
+          </div>
+          <div class="ocean-chip" style="--c: #ef4444">
+            <strong>N</strong>
+            <div>
+              <span>Нейротизм</span>
+              <small>тревожность и стресс vs дзен</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button id="startFullBtn" class="btn btn-primary btn-lg">
+            Пройти полный тест (50 вопросов)
+            <span class="btn-sub">~4 минуты · максимальная точность</span>
+          </button>
+          <button id="startQuickBtn" class="btn btn-secondary btn-lg">
+            Быстрая версия (20 вопросов)
+            <span class="btn-sub">~1.5 минуты · сбалансированный срез</span>
+          </button>
+        </div>
+
+        <div id="resumeBanner" class="resume-banner hidden">
+          <span>У вас есть незавершённый тест (<strong id="resumeProgressText"></strong>).</span>
+          <div class="resume-actions">
+            <button id="resumeBtn" class="btn btn-sm btn-primary">Продолжить</button>
+            <button id="discardSavedBtn" class="btn btn-sm btn-ghost">Сбросить</button>
+          </div>
+        </div>
+
+        <div class="info-footer">
+          <span>Данные никуда не отправляются — всё считается локально в браузере.</span>
+          <span>В конце: графики + готовый отчёт для загрузки в Gemini.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: ПРОХОЖДЕНИЕ ТЕСТА -->
+    <section id="quizView" class="view">
+      <div class="quiz-card">
+        <div class="quiz-header">
+          <div class="progress-meta">
+            <span id="questionCounter">Вопрос 1 из 50</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="question-stage" id="questionStage">
+          <div class="question-prompt-label">Насколько точно это описывает вас обычно?</div>
+          <h2 id="questionText" class="question-text"></h2>
+          <div id="optionsContainer" class="options-list" role="radiogroup" aria-label="Варианты ответа"></div>
+        </div>
+
+        <div class="quiz-footer">
+          <button id="prevBtn" class="btn btn-ghost">← Назад</button>
+          <div class="kbd-hint">Горячие клавиши: <kbd>1</kbd>–<kbd>5</kbd>, <kbd>←</kbd></div>
+          <button id="quitBtn" class="btn btn-ghost">Выйти</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3: РЕЗУЛЬТАТЫ -->
+    <section id="resultsView" class="view">
+      <div class="results-header-card">
+        <div class="results-top-row">
+          <div>
+            <div class="pill" id="resultModeBadge">Полный тест · IPIP-50</div>
+            <h2>Ваш профиль Большой пятёрки</h2>
+          </div>
+          <div class="results-top-actions">
+            <button id="shareLinkBtn" class="btn btn-secondary btn-sm">Скопировать ссылку</button>
+            <button id="retakeBtn" class="btn btn-ghost btn-sm">Пройти заново</button>
+          </div>
+        </div>
+
+        <div class="results-hero-grid">
+          <div class="radar-wrap">
+            <svg id="radarChart" viewBox="0 0 360 340" class="radar-svg" aria-label="Радар-диаграмма OCEAN"></svg>
+          </div>
+          <div class="bars-wrap" id="traitBars"></div>
+        </div>
+
+        <div class="friday-card" id="fridayCard"></div>
+      </div>
+
+      <!-- ИНТЕГРАЦИЯ С GEMINI -->
+      <div class="gemini-card">
+        <div class="gemini-header">
+          <div>
+            <div class="pill pill-gemini">Индивидуальный AI-разбор</div>
+            <h3>Загрузить результаты в Gemini</h3>
+            <p class="gemini-desc">
+              Получите подробный психологический портрет, разбор сочетания ваших шкал (как они усиливают или компенсируют друг друга),
+              слепые зоны, подходящие роли в работе и практические советы — без гороскопов и воды.
+            </p>
+          </div>
+        </div>
+
+        <div class="gemini-actions">
+          <button id="copyGeminiBtn" class="btn btn-primary">
+            1. Скопировать промпт + результаты
+          </button>
+          <a id="openGeminiLink" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="btn btn-gemini">
+            2. Открыть Gemini ↗
+          </a>
+          <button id="downloadMdBtn" class="btn btn-secondary">
+            Скачать файл (.md) для загрузки
+          </button>
+          <button id="downloadJsonBtn" class="btn btn-ghost">
+            Скачать JSON
+          </button>
+        </div>
+
+        <details class="prompt-preview-details">
+          <summary>Посмотреть текст промпта и данных, которые отправятся в Gemini</summary>
+          <pre id="geminiPromptPreview" class="prompt-preview"></pre>
+        </details>
+      </div>
+
+      <!-- ПОДРОБНАЯ РАСШИФРОВКА -->
+      <div class="details-grid" id="traitDetailsGrid"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
