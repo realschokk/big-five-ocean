@@ -1,24 +1,78 @@
-import { TRAITS, SCALE_OPTIONS, QUESTIONS, QUICK_QUESTION_IDS } from './questions.js';
+import {
+  BIG_FIVE_CONFIG,
+  BIG_FIVE_TRAITS,
+  BIG_FIVE_OPTIONS,
+  BIG_FIVE_QUESTIONS,
+  BIG_FIVE_QUICK_IDS,
+  buildBigFiveVerdict,
+  buildBigFiveGeminiPrompt
+} from './data/bigFive.js';
 
-const STORAGE_KEY = 'big_five_ocean_progress_v1';
-const TRAIT_ORDER = ['O', 'C', 'E', 'A', 'N'];
+import {
+  STERNBERG_CONFIG,
+  STERNBERG_TRAITS,
+  STERNBERG_OPTIONS,
+  STERNBERG_QUESTIONS,
+  STERNBERG_QUICK_IDS,
+  buildSternbergVerdict,
+  buildSternbergGeminiPrompt
+} from './data/sternberg.js';
+
+const TESTS = {
+  big5: {
+    config: BIG_FIVE_CONFIG,
+    traits: BIG_FIVE_TRAITS,
+    options: BIG_FIVE_OPTIONS,
+    questions: BIG_FIVE_QUESTIONS,
+    quickIds: BIG_FIVE_QUICK_IDS,
+    buildVerdict: buildBigFiveVerdict,
+    buildGeminiPrompt: buildBigFiveGeminiPrompt
+  },
+  sternberg: {
+    config: STERNBERG_CONFIG,
+    traits: STERNBERG_TRAITS,
+    options: STERNBERG_OPTIONS,
+    questions: STERNBERG_QUESTIONS,
+    quickIds: STERNBERG_QUICK_IDS,
+    buildVerdict: buildSternbergVerdict,
+    buildGeminiPrompt: buildSternbergGeminiPrompt
+  }
+};
 
 const state = {
+  activeTestId: 'big5',
   mode: 'full', // 'full' | 'quick' | 'shared'
   questionList: [],
   currentIndex: 0,
-  answers: {}, // { [questionId]: 1..5 }
+  answers: {},
+  partnerName: '',
   lastResult: null
 };
 
 const els = {
   brandHome: document.getElementById('brandHome'),
+  navLinks: Array.from(document.querySelectorAll('.nav-link')),
+  catalogCards: Array.from(document.querySelectorAll('[data-open-test]')),
+
+  catalogView: document.getElementById('catalogView'),
   introView: document.getElementById('introView'),
   quizView: document.getElementById('quizView'),
   resultsView: document.getElementById('resultsView'),
 
+  backToCatalogBtn: document.getElementById('backToCatalogBtn'),
+  introBadge: document.getElementById('introBadge'),
+  introTitle: document.getElementById('introTitle'),
+  introLead: document.getElementById('introLead'),
+  introLeadSub: document.getElementById('introLeadSub'),
+  introTraitsGrid: document.getElementById('introTraitsGrid'),
+  partnerInputWrap: document.getElementById('partnerInputWrap'),
+  partnerNameInput: document.getElementById('partnerNameInput'),
   startFullBtn: document.getElementById('startFullBtn'),
+  startFullTitle: document.getElementById('startFullTitle'),
+  startFullSub: document.getElementById('startFullSub'),
   startQuickBtn: document.getElementById('startQuickBtn'),
+  startQuickTitle: document.getElementById('startQuickTitle'),
+  startQuickSub: document.getElementById('startQuickSub'),
   resumeBanner: document.getElementById('resumeBanner'),
   resumeProgressText: document.getElementById('resumeProgressText'),
   resumeBtn: document.getElementById('resumeBtn'),
@@ -27,19 +81,24 @@ const els = {
   questionCounter: document.getElementById('questionCounter'),
   progressPercent: document.getElementById('progressPercent'),
   progressFill: document.getElementById('progressFill'),
+  questionPromptLabel: document.getElementById('questionPromptLabel'),
+  quizPartnerTag: document.getElementById('quizPartnerTag'),
   questionText: document.getElementById('questionText'),
   optionsContainer: document.getElementById('optionsContainer'),
   prevBtn: document.getElementById('prevBtn'),
+  kbdHint: document.getElementById('kbdHint'),
   quitBtn: document.getElementById('quitBtn'),
 
   resultModeBadge: document.getElementById('resultModeBadge'),
+  resultsTitle: document.getElementById('resultsTitle'),
   shareLinkBtn: document.getElementById('shareLinkBtn'),
   retakeBtn: document.getElementById('retakeBtn'),
   radarChart: document.getElementById('radarChart'),
   traitBars: document.getElementById('traitBars'),
-  fridayCard: document.getElementById('fridayCard'),
+  verdictCard: document.getElementById('verdictCard'),
   traitDetailsGrid: document.getElementById('traitDetailsGrid'),
 
+  geminiDesc: document.getElementById('geminiDesc'),
   copyGeminiBtn: document.getElementById('copyGeminiBtn'),
   downloadMdBtn: document.getElementById('downloadMdBtn'),
   downloadJsonBtn: document.getElementById('downloadJsonBtn'),
@@ -50,8 +109,23 @@ const els = {
 let advanceTimer = null;
 let toastTimer = null;
 
+function getStorageKey(testId) {
+  return `psylab_progress_${testId}_v1`;
+}
+
+function getActiveTest() {
+  return TESTS[state.activeTestId];
+}
+
+function setActiveNav(navKey) {
+  els.navLinks.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.nav === navKey);
+  });
+}
+
 function showView(name) {
-  [els.introView, els.quizView, els.resultsView].forEach((v) => v.classList.remove('active'));
+  [els.catalogView, els.introView, els.quizView, els.resultsView].forEach((v) => v.classList.remove('active'));
+  if (name === 'catalog') els.catalogView.classList.add('active');
   if (name === 'intro') els.introView.classList.add('active');
   if (name === 'quiz') els.quizView.classList.add('active');
   if (name === 'results') els.resultsView.classList.add('active');
@@ -73,17 +147,18 @@ function saveProgress() {
       mode: state.mode,
       currentIndex: state.currentIndex,
       answers: state.answers,
+      partnerName: state.partnerName,
       updatedAt: Date.now()
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    localStorage.setItem(getStorageKey(state.activeTestId), JSON.stringify(payload));
   } catch {
-    // Игнорируем ограничения localStorage
+    // ignore storage limits
   }
 }
 
-function loadSavedProgress() {
+function loadSavedProgress(testId) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(getStorageKey(testId));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.answers || Object.keys(parsed.answers).length === 0) return null;
@@ -93,41 +168,110 @@ function loadSavedProgress() {
   }
 }
 
-function clearSavedProgress() {
+function clearSavedProgress(testId) {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(getStorageKey(testId));
   } catch {
     // ignore
   }
 }
 
+function openCatalog(updateHash = true) {
+  clearTimeout(advanceTimer);
+  setActiveNav('catalog');
+  if (updateHash && history.replaceState) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  showView('catalog');
+}
+
+function openTestIntro(testId, updateHash = true) {
+  clearTimeout(advanceTimer);
+  if (!TESTS[testId]) return;
+  state.activeTestId = testId;
+  setActiveNav(testId);
+
+  if (updateHash && history.replaceState) {
+    history.replaceState(null, '', `#test=${testId}`);
+  }
+
+  const test = getActiveTest();
+  const { config, traits } = test;
+  const isLove = testId === 'sternberg';
+
+  els.introBadge.textContent = config.badge;
+  els.introBadge.className = isLove ? 'pill pill-love' : 'pill';
+
+  els.introTitle.innerHTML = `${config.title} <span class="${isLove ? 'accent-love' : 'accent-text'}">${config.titleAccent}</span>`;
+  els.introLead.textContent = config.lead;
+  els.introLeadSub.textContent = config.leadSub;
+
+  els.introTraitsGrid.innerHTML = '';
+  config.traitOrder.forEach((key) => {
+    const t = traits[key];
+    const chip = document.createElement('div');
+    chip.className = 'ocean-chip';
+    chip.style.setProperty('--c', t.color);
+    chip.innerHTML = `
+      <strong>${t.key}</strong>
+      <div>
+        <span>${t.name}</span>
+        <small>${t.chipSub}</small>
+      </div>
+    `;
+    els.introTraitsGrid.appendChild(chip);
+  });
+
+  if (config.supportsPartnerName) {
+    els.partnerInputWrap.classList.remove('hidden');
+    els.partnerNameInput.value = state.partnerName || '';
+  } else {
+    els.partnerInputWrap.classList.add('hidden');
+  }
+
+  els.startFullTitle.textContent = config.fullLabel;
+  els.startFullSub.textContent = config.fullSub;
+  els.startFullBtn.className = isLove ? 'btn btn-primary btn-love btn-lg' : 'btn btn-primary btn-lg';
+
+  els.startQuickTitle.textContent = config.quickLabel;
+  els.startQuickSub.textContent = config.quickSub;
+
+  refreshResumeBanner();
+  showView('intro');
+}
+
 function refreshResumeBanner() {
-  const saved = loadSavedProgress();
+  const test = getActiveTest();
+  const saved = loadSavedProgress(state.activeTestId);
   if (!saved) {
     els.resumeBanner.classList.add('hidden');
     return;
   }
-  const total = saved.mode === 'quick' ? QUICK_QUESTION_IDS.length : QUESTIONS.length;
+  const total = saved.mode === 'quick' ? test.quickIds.length : test.questions.length;
   const answered = Object.keys(saved.answers).length;
   els.resumeProgressText.textContent = `${answered} из ${total}`;
   els.resumeBanner.classList.remove('hidden');
 }
 
-function getQuestionsForMode(mode) {
+function getQuestionsForMode(test, mode) {
   if (mode === 'quick') {
-    const set = new Set(QUICK_QUESTION_IDS);
-    return QUESTIONS.filter((q) => set.has(q.id));
+    const set = new Set(test.quickIds);
+    return test.questions.filter((q) => set.has(q.id));
   }
-  return QUESTIONS;
+  return test.questions;
 }
 
 function startTest(mode, savedState = null) {
-  if (history.replaceState && location.hash.startsWith('#r=')) {
-    history.replaceState(null, '', location.pathname + location.search);
+  const test = getActiveTest();
+  if (history.replaceState) {
+    history.replaceState(null, '', `#test=${state.activeTestId}`);
   }
   state.mode = mode;
-  state.questionList = getQuestionsForMode(mode);
+  state.questionList = getQuestionsForMode(test, mode);
   state.answers = savedState ? { ...savedState.answers } : {};
+  state.partnerName = savedState
+    ? (savedState.partnerName || '')
+    : (test.config.supportsPartnerName ? els.partnerNameInput.value.trim() : '');
   state.currentIndex = savedState
     ? Math.min(savedState.currentIndex || 0, state.questionList.length - 1)
     : 0;
@@ -137,6 +281,8 @@ function startTest(mode, savedState = null) {
 }
 
 function renderQuestion() {
+  const test = getActiveTest();
+  const { config, options } = test;
   const total = state.questionList.length;
   const q = state.questionList[state.currentIndex];
   const answeredCount = Object.keys(state.answers).length;
@@ -145,26 +291,78 @@ function renderQuestion() {
   els.questionCounter.textContent = `Вопрос ${state.currentIndex + 1} из ${total}`;
   els.progressPercent.textContent = `${pct}%`;
   els.progressFill.style.width = `${Math.round(((state.currentIndex + 1) / total) * 100)}%`;
+  els.questionPromptLabel.textContent = config.promptLabel;
   els.questionText.textContent = q.text;
+
+  if (config.supportsPartnerName && state.partnerName) {
+    els.quizPartnerTag.textContent = `Партнёр: ${state.partnerName}`;
+    els.quizPartnerTag.classList.remove('hidden');
+  } else {
+    els.quizPartnerTag.classList.add('hidden');
+  }
+
   els.prevBtn.disabled = state.currentIndex === 0;
   els.prevBtn.style.opacity = state.currentIndex === 0 ? '0.4' : '1';
 
   const currentVal = state.answers[q.id];
   els.optionsContainer.innerHTML = '';
 
-  SCALE_OPTIONS.forEach((opt) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `option-btn${currentVal === opt.value ? ' selected' : ''}`;
-    btn.setAttribute('role', 'radio');
-    btn.setAttribute('aria-checked', currentVal === opt.value ? 'true' : 'false');
-    btn.innerHTML = `
-      <span class="option-num">${opt.value}</span>
-      <span>${opt.label}</span>
-    `;
-    btn.addEventListener('click', () => selectAnswer(q.id, opt.value));
-    els.optionsContainer.appendChild(btn);
-  });
+  if (config.scaleType === 'scale9') {
+    els.kbdHint.innerHTML = 'Горячие клавиши: <kbd>1</kbd>–<kbd>9</kbd>, <kbd>←</kbd>';
+    const wrap = document.createElement('div');
+    wrap.className = 'scale9-wrap';
+
+    const grid = document.createElement('div');
+    grid.className = 'scale9-grid';
+
+    const labelEl = document.createElement('div');
+    labelEl.className = 'scale9-current-label';
+    const selectedOpt = options.find((o) => o.value === currentVal);
+    labelEl.textContent = selectedOpt ? `${selectedOpt.value} — ${selectedOpt.label}` : 'Выберите оценку от 1 до 9';
+
+    options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `scale9-btn${currentVal === opt.value ? ' selected' : ''}`;
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', currentVal === opt.value ? 'true' : 'false');
+      btn.setAttribute('aria-label', `${opt.value} — ${opt.label}`);
+      btn.textContent = String(opt.value);
+      btn.addEventListener('mouseenter', () => {
+        labelEl.textContent = `${opt.value} — ${opt.label}`;
+      });
+      btn.addEventListener('mouseleave', () => {
+        const cur = options.find((o) => o.value === state.answers[q.id]);
+        labelEl.textContent = cur ? `${cur.value} — ${cur.label}` : 'Выберите оценку от 1 до 9';
+      });
+      btn.addEventListener('click', () => selectAnswer(q.id, opt.value));
+      grid.appendChild(btn);
+    });
+
+    const anchors = document.createElement('div');
+    anchors.className = 'scale9-anchors';
+    anchors.innerHTML = '<span>1 — Совсем нет</span><span>5 — Умеренно</span><span>9 — Очень сильно</span>';
+
+    wrap.appendChild(grid);
+    wrap.appendChild(anchors);
+    wrap.appendChild(labelEl);
+    els.optionsContainer.appendChild(wrap);
+  } else {
+    els.kbdHint.innerHTML = 'Горячие клавиши: <kbd>1</kbd>–<kbd>5</kbd>, <kbd>←</kbd>';
+    options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `option-btn${currentVal === opt.value ? ' selected' : ''}`;
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', currentVal === opt.value ? 'true' : 'false');
+      btn.innerHTML = `
+        <span class="option-num">${opt.value}</span>
+        <span>${opt.label}</span>
+      `;
+      btn.addEventListener('click', () => selectAnswer(q.id, opt.value));
+      els.optionsContainer.appendChild(btn);
+    });
+  }
 }
 
 function selectAnswer(questionId, value) {
@@ -172,13 +370,20 @@ function selectAnswer(questionId, value) {
   state.answers[questionId] = value;
   saveProgress();
 
-  // Визуально выделяем нажатую кнопку сразу
-  const buttons = els.optionsContainer.querySelectorAll('.option-btn');
+  const test = getActiveTest();
+  const selector = test.config.scaleType === 'scale9' ? '.scale9-btn' : '.option-btn';
+  const buttons = els.optionsContainer.querySelectorAll(selector);
   buttons.forEach((b, idx) => {
     const isSel = idx + 1 === value;
     b.classList.toggle('selected', isSel);
     b.setAttribute('aria-checked', isSel ? 'true' : 'false');
   });
+
+  if (test.config.scaleType === 'scale9') {
+    const lbl = els.optionsContainer.querySelector('.scale9-current-label');
+    const opt = test.options.find((o) => o.value === value);
+    if (lbl && opt) lbl.textContent = `${opt.value} — ${opt.label}`;
+  }
 
   advanceTimer = setTimeout(() => {
     if (state.currentIndex < state.questionList.length - 1) {
@@ -200,18 +405,18 @@ function getLevelInfo(pct) {
 }
 
 function computeResults() {
-  const buckets = {
-    O: { sum: 0, count: 0, items: [] },
-    C: { sum: 0, count: 0, items: [] },
-    E: { sum: 0, count: 0, items: [] },
-    A: { sum: 0, count: 0, items: [] },
-    N: { sum: 0, count: 0, items: [] }
-  };
+  const test = getActiveTest();
+  const { config, traits: traitsMeta } = test;
+  const buckets = {};
+  config.traitOrder.forEach((k) => {
+    buckets[k] = { sum: 0, count: 0, items: [] };
+  });
 
   state.questionList.forEach((q) => {
     const raw = state.answers[q.id];
     if (!raw) return;
-    const scored = q.dir === 1 ? raw : 6 - raw;
+    const sumScale = config.minScorePerItem + config.maxScorePerItem;
+    const scored = q.dir === 1 ? raw : sumScale - raw;
     buckets[q.trait].sum += scored;
     buckets[q.trait].count += 1;
     buckets[q.trait].items.push({
@@ -224,17 +429,17 @@ function computeResults() {
   });
 
   const traits = {};
-  TRAIT_ORDER.forEach((key) => {
+  config.traitOrder.forEach((key) => {
     const b = buckets[key];
-    const min = b.count * 1;
-    const max = b.count * 5;
+    const min = b.count * config.minScorePerItem;
+    const max = b.count * config.maxScorePerItem;
     const pct = max > min ? Math.round(((b.sum - min) / (max - min)) * 100) : 50;
     const avg = b.count > 0 ? Number((b.sum / b.count).toFixed(2)) : 3;
     const level = getLevelInfo(pct);
     traits[key] = {
       key,
-      name: TRAITS[key].name,
-      code: TRAITS[key].code,
+      name: traitsMeta[key].name,
+      code: traitsMeta[key].code,
       pct,
       sum: b.sum,
       max,
@@ -247,15 +452,17 @@ function computeResults() {
   });
 
   return {
+    testId: state.activeTestId,
     mode: state.mode,
     totalQuestions: state.questionList.length,
     completedAt: new Date().toISOString(),
+    extra: state.partnerName ? { partnerName: state.partnerName } : {},
     traits
   };
 }
 
 function finishTest() {
-  clearSavedProgress();
+  clearSavedProgress(state.activeTestId);
   const result = computeResults();
   state.lastResult = result;
   updateShareHash(result);
@@ -264,102 +471,79 @@ function finishTest() {
 }
 
 function updateShareHash(result) {
-  const vals = TRAIT_ORDER.map((k) => result.traits[k].pct).join(',');
+  const test = TESTS[result.testId];
+  const vals = test.config.traitOrder.map((k) => result.traits[k].pct).join(',');
   const modeTag = result.mode === 'quick' ? 'q' : 'f';
-  history.replaceState(null, '', `#r=${vals}&m=${modeTag}`);
-}
-
-function buildFridayVerdict(traits) {
-  const E = traits.E.pct;
-  const N = traits.N.pct;
-  const C = traits.C.pct;
-  const O = traits.O.pct;
-
-  let title = '';
-  let text = '';
-
-  if (E >= 65 && N < 50) {
-    title = 'Пятничный сценарий: «Погнали, ночь только начинается!»';
-    text = O >= 60
-      ? 'Вы легко подписываетесь на спонтанные вечеринки, новые места и разговоры до рассвета, причём без лишней тревоги на следующий день.'
-      : 'Люди заряжают вашу батарейку: в пятницу вечером вам гораздо комфортнее в шумной компании или баре, чем в одиночестве.';
-  } else if (E < 40 && N >= 55) {
-    title = 'Пятничный сценарий: «Плед, тишина и режим энергосбережения»';
-    text = 'После рабочей недели социальная батарейка в нуле, а нервная система просит тишины и предсказуемости. Тусовка до утра сейчас звучит как наказание — и это абсолютно нормально для вашего профиля.';
-  } else if (E < 42 && N < 55) {
-    title = 'Пятничный сценарий: «Уютный сольный вечер или 1–2 близких человека»';
-    text = O >= 60
-      ? 'Вы не паникуете от людей, просто в пятницу вам вкуснее залипнуть в интересный проект, фильм, книгу или камерную беседу без суеты.'
-      : 'Ваш идеальный вечер пятницы — спокойный отдых без лишнего шума. Выбираете качество общения, а не количество людей.';
-  } else if (C >= 68 && E >= 50) {
-    title = 'Пятничный сценарий: «Вечеринка по плану до разумного часа»';
-    text = 'Вы с удовольствием пойдёте в люди, но внутренний планировщик всё равно напомнит вовремя вызвать такси, чтобы суббота не пошла под откос.';
+  if (result.testId === 'big5') {
+    history.replaceState(null, '', `#r=${vals}&m=${modeTag}`);
   } else {
-    title = 'Пятничный сценарий: «Зависит от настроения и состава компании»';
-    text = 'У вас амбивертный профиль: вы можете и поддержать движ в пятницу, и с таким же кайфом остаться дома под пледом, если неделя была плотной.';
+    history.replaceState(null, '', `#t=${result.testId}&r=${vals}&m=${modeTag}`);
   }
-
-  return { title, text };
 }
 
-function renderRadarChart(traits) {
+function renderPolygonChart(test, traits) {
   const svg = els.radarChart;
+  const order = test.config.traitOrder;
+  const n = order.length;
   const cx = 180;
-  const cy = 172;
-  const radius = 108;
+  const cy = n === 3 ? 190 : 172;
+  const radius = n === 3 ? 114 : 108;
   const levels = [25, 50, 75, 100];
-  const angles = TRAIT_ORDER.map((_, idx) => (-Math.PI / 2) + (idx * 2 * Math.PI) / 5);
+  const angles = order.map((_, idx) => (-Math.PI / 2) + (idx * 2 * Math.PI) / n);
 
   const pointAt = (angle, pct) => {
     const r = (pct / 100) * radius;
     return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
   };
 
+  const isLove = test.config.id === 'sternberg';
+  const c1 = isLove ? '#38bdf8' : '#8b5cf6';
+  const c2 = isLove ? '#f43f5e' : '#6366f1';
+  const c3 = isLove ? '#10b981' : '#ec4899';
+  const strokeCol = isLove ? '#fda4af' : '#a5b4fc';
+
   let html = `
     <defs>
       <linearGradient id="radarFill" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.52"/>
-        <stop offset="50%" stop-color="#6366f1" stop-opacity="0.42"/>
-        <stop offset="100%" stop-color="#ec4899" stop-opacity="0.52"/>
+        <stop offset="0%" stop-color="${c1}" stop-opacity="0.52"/>
+        <stop offset="50%" stop-color="${c2}" stop-opacity="0.42"/>
+        <stop offset="100%" stop-color="${c3}" stop-opacity="0.52"/>
       </linearGradient>
     </defs>
   `;
 
-  // Концентрические пятиугольники
   levels.forEach((lvl) => {
-    const pts = angles.map((a) => pointAt(a, lvl).map((n) => n.toFixed(1)).join(',')).join(' ');
+    const pts = angles.map((a) => pointAt(a, lvl).map((num) => num.toFixed(1)).join(',')).join(' ');
     html += `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>`;
   });
 
-  // Оси
   angles.forEach((a) => {
     const [x2, y2] = pointAt(a, 100);
     html += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>`;
   });
 
-  // Полигон результата
-  const dataPoints = TRAIT_ORDER.map((k, idx) => {
+  const dataPoints = order.map((k, idx) => {
     const pct = Math.max(8, traits[k].pct);
     return pointAt(angles[idx], pct);
   });
   const polyStr = dataPoints.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  html += `<polygon points="${polyStr}" fill="url(#radarFill)" stroke="#a5b4fc" stroke-width="2.5" stroke-linejoin="round"/>`;
+  html += `<polygon points="${polyStr}" fill="url(#radarFill)" stroke="${strokeCol}" stroke-width="2.5" stroke-linejoin="round"/>`;
 
-  // Точки на вершинах + подписи
-  TRAIT_ORDER.forEach((k, idx) => {
+  order.forEach((k, idx) => {
     const [px, py] = dataPoints[idx];
-    const color = TRAITS[k].color;
+    const color = test.traits[k].color;
     html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${color}" stroke="#0b0e14" stroke-width="2"/>`;
 
-    const [lx, ly] = pointAt(angles[idx], 124);
+    const labelDist = n === 3 ? 128 : 124;
+    const [lx, ly] = pointAt(angles[idx], labelDist);
     let anchor = 'middle';
     if (lx < cx - 22) anchor = 'end';
     if (lx > cx + 22) anchor = 'start';
 
-    const labelY = ly < cy - 50 ? ly - 4 : ly > cy + 50 ? ly + 10 : ly + 3;
+    const labelY = ly < cy - 50 ? ly - 6 : ly > cy + 50 ? ly + 12 : ly + 3;
     html += `
       <text x="${lx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${anchor}" fill="#f3f5f9" font-size="12" font-weight="700" font-family="Inter, sans-serif">
-        ${TRAITS[k].shortName}
+        ${test.traits[k].shortName}
       </text>
       <text x="${lx.toFixed(1)}" y="${(labelY + 15).toFixed(1)}" text-anchor="${anchor}" fill="${color}" font-size="12" font-weight="800" font-family="Inter, sans-serif">
         ${traits[k].pct}%
@@ -371,23 +555,36 @@ function renderRadarChart(traits) {
 }
 
 function renderResults(result) {
-  const { traits, mode, totalQuestions } = result;
+  const test = TESTS[result.testId];
+  const { config, traits: traitsMeta } = test;
+  const { traits, mode, totalQuestions, extra } = result;
+  const isLove = result.testId === 'sternberg';
 
+  setActiveNav(result.testId);
+
+  els.resultModeBadge.className = isLove ? 'pill pill-love' : 'pill';
   if (mode === 'shared') {
-    els.resultModeBadge.textContent = 'Результат по ссылке';
+    els.resultModeBadge.textContent = `${config.menuTitle} · По ссылке`;
   } else if (mode === 'quick') {
-    els.resultModeBadge.textContent = `Быстрая версия · ${totalQuestions} вопросов`;
+    els.resultModeBadge.textContent = `${config.menuTitle} · Быстрая версия (${totalQuestions})`;
   } else {
-    els.resultModeBadge.textContent = `Полный научный тест · IPIP-${totalQuestions}`;
+    els.resultModeBadge.textContent = `${config.badge} · ${totalQuestions} вопросов`;
   }
 
-  renderRadarChart(traits);
+  els.resultsTitle.textContent = isLove
+    ? 'Ваш треугольник любви по Стернбергу'
+    : 'Ваш профиль Большой пятёрки';
 
-  // Полоски шкал
+  els.geminiDesc.textContent = isLove
+    ? 'Получите разбор формы вашего треугольника, что сейчас доминирует, чего не хватает и какие вопросы стоит обсудить с партнёром — без штампов и воды.'
+    : 'Получите подробный психологический портрет, разбор сочетания ваших шкал, слепые зоны, подходящие роли в работе и практические советы — без гороскопов и воды.';
+
+  renderPolygonChart(test, traits);
+
   els.traitBars.innerHTML = '';
-  TRAIT_ORDER.forEach((k) => {
+  config.traitOrder.forEach((k) => {
     const t = traits[k];
-    const meta = TRAITS[k];
+    const meta = traitsMeta[k];
     const scoreText = t.count > 0 ? `(${t.sum}/${t.max} · ${t.level})` : `(${t.level})`;
     const row = document.createElement('div');
     row.className = 'trait-bar-row';
@@ -409,21 +606,19 @@ function renderResults(result) {
     });
   });
 
-  // Пятничный вердикт
-  const friday = buildFridayVerdict(traits);
-  els.fridayCard.innerHTML = `
-    <div class="friday-card-label">Практический вывод</div>
-    <h3>${friday.title}</h3>
-    <p>${friday.text}</p>
+  const verdict = test.buildVerdict(traits, extra);
+  els.verdictCard.innerHTML = `
+    <div class="friday-card-label">${verdict.eyebrow}</div>
+    <h3>${verdict.title}</h3>
+    <p>${verdict.text}</p>
   `;
 
-  // Детальные карточки
   els.traitDetailsGrid.innerHTML = '';
-  TRAIT_ORDER.forEach((k) => {
+  config.traitOrder.forEach((k) => {
     const t = traits[k];
-    const meta = TRAITS[k];
+    const meta = traitsMeta[k];
     const desc = t.tier === 'low' ? meta.lowDesc : t.tier === 'mid' ? meta.midDesc : meta.highDesc;
-    const extraStability = k === 'N' ? ` · Стабильность: ${100 - t.pct}%` : '';
+    const extraStability = result.testId === 'big5' && k === 'N' ? ` · Стабильность: ${100 - t.pct}%` : '';
 
     const card = document.createElement('div');
     card.className = 'detail-card';
@@ -440,53 +635,7 @@ function renderResults(result) {
     els.traitDetailsGrid.appendChild(card);
   });
 
-  // Промпт для Gemini
-  els.geminiPromptPreview.textContent = generateGeminiPrompt(result);
-}
-
-function generateGeminiPrompt(result) {
-  const { traits, mode, totalQuestions } = result;
-  const modeDesc = mode === 'shared'
-    ? 'Восстановлено по ссылке (без детальных ответов по пунктам)'
-    : `IPIP Big-Five Factor Markers (${totalQuestions} вопросов, шкала 1–5)`;
-
-  const summaryLines = TRAIT_ORDER.map((k) => {
-    const t = traits[k];
-    const rawPart = t.count > 0 ? ` | баллы: ${t.sum}/${t.max}, ср. ${t.avg}/5` : '';
-    const extra = k === 'N' ? ` (эмоциональная стабильность: ${100 - t.pct}%)` : '';
-    return `- **${TRAITS[k].name} (${TRAITS[k].code})**: ${t.pct}% — ${t.level}${rawPart}${extra}`;
-  }).join('\n');
-
-  let detailSection = '';
-  const hasItems = TRAIT_ORDER.some((k) => traits[k].items.length > 0);
-  if (hasItems) {
-    const blocks = TRAIT_ORDER.map((k) => {
-      const lines = traits[k].items.map((item) => {
-        const revMark = item.reversed ? ' [обратный пункт]' : '';
-        return `  • #${item.id}: «${item.text}» — ответ ${item.raw}/5 (вклад в шкалу: ${item.scored}/5${revMark})`;
-      }).join('\n');
-      return `### ${TRAITS[k].name} (${k})\n${lines}`;
-    }).join('\n\n');
-    detailSection = `\n\n## Подробные ответы по каждому утверждению\n${blocks}`;
-  }
-
-  return `Ты — психолог-аналитик, работающий строго в доказательной парадигме Большой пятёрки (Big Five / OCEAN), без эзотерики, гороскопов и общих комплиментов.
-
-Проанализируй мой профиль личности на основе результатов теста и дай глубокий, честный и практичный индивидуальный отчёт на русском языке.
-
-## Методика
-${modeDesc}
-
-## Итоговые баллы OCEAN
-${summaryLines}
-
-## Что я хочу получить в разборе
-1. **Портрет без воды**: кто я по сочетанию этих 5 шкал (особенно обрати внимание на комбинации между шкалами — например, как Экстраверсия сочетается с Нейротизмом, Открытостью и Добросовестностью).
-2. **Сильные стороны и «суперсилы»**, на которые можно опираться.
-3. **Слепые зоны и риски выгорания**: где моя комбинация черт чаще всего даёт сбой, прокрастинацию, тревогу или конфликты.
-4. **Работа и карьера**: в какой среде, ролях и форматах команд я буду максимально эффективен(на), а от чего лучше держаться подальше.
-5. **Отношения, дружба и отдых**: как проявляется моя социальная батарейка (включая «пятницу вечером: движ vs плед») и что мне важно учитывать в общении с людьми другого склада.
-6. **5 конкретных практических рекомендаций** под мой точный профиль (с опорой на конкретные низкие/высокие ответы ниже).${detailSection}`;
+  els.geminiPromptPreview.textContent = test.buildGeminiPrompt(result);
 }
 
 function downloadFile(filename, content, mimeType) {
@@ -518,20 +667,47 @@ async function copyText(text, successMsg) {
   }
 }
 
-function tryRestoreSharedFromHash() {
+function tryRestoreFromHash() {
   const hash = location.hash || '';
-  const match = hash.match(/^#r=(\d+),(\d+),(\d+),(\d+),(\d+)(?:&m=([fq]))?/);
-  if (!match) return false;
 
-  const values = match.slice(1, 6).map((n) => Math.max(0, Math.min(100, Number(n))));
+  // #test=big5 или #test=sternberg
+  const testMatch = hash.match(/^#test=([a-z0-9]+)$/);
+  if (testMatch && TESTS[testMatch[1]]) {
+    openTestIntro(testMatch[1], false);
+    return true;
+  }
+
+  // #t=sternberg&r=80,65,70&m=f
+  const typedResMatch = hash.match(/^#t=([a-z0-9]+)&r=([\d,]+)(?:&m=([fq]))?/);
+  if (typedResMatch && TESTS[typedResMatch[1]]) {
+    const testId = typedResMatch[1];
+    const values = typedResMatch[2].split(',').map((n) => Math.max(0, Math.min(100, Number(n) || 0)));
+    return restoreSharedResult(testId, values, typedResMatch[3]);
+  }
+
+  // Обратная совместимость со старыми ссылками Big Five: #r=O,C,E,A,N&m=f
+  const legacyMatch = hash.match(/^#r=(\d+),(\d+),(\d+),(\d+),(\d+)(?:&m=([fq]))?/);
+  if (legacyMatch) {
+    const values = legacyMatch.slice(1, 6).map((n) => Math.max(0, Math.min(100, Number(n))));
+    return restoreSharedResult('big5', values, legacyMatch[6]);
+  }
+
+  return false;
+}
+
+function restoreSharedResult(testId, values, modeChar) {
+  const test = TESTS[testId];
+  if (!test || values.length !== test.config.traitOrder.length) return false;
+
+  state.activeTestId = testId;
   const traits = {};
-  TRAIT_ORDER.forEach((key, idx) => {
+  test.config.traitOrder.forEach((key, idx) => {
     const pct = values[idx];
     const level = getLevelInfo(pct);
     traits[key] = {
       key,
-      name: TRAITS[key].name,
-      code: TRAITS[key].code,
+      name: test.traits[key].name,
+      code: test.traits[key].code,
       pct,
       sum: 0,
       max: 0,
@@ -544,9 +720,11 @@ function tryRestoreSharedFromHash() {
   });
 
   state.lastResult = {
+    testId,
     mode: 'shared',
-    totalQuestions: match[6] === 'q' ? 20 : 50,
+    totalQuestions: modeChar === 'q' ? test.quickIds.length : test.questions.length,
     completedAt: new Date().toISOString(),
+    extra: {},
     traits
   };
   renderResults(state.lastResult);
@@ -554,22 +732,36 @@ function tryRestoreSharedFromHash() {
   return true;
 }
 
-// События
-els.brandHome.addEventListener('click', () => {
-  refreshResumeBanner();
-  showView('intro');
+// Навигация и события
+els.brandHome.addEventListener('click', () => openCatalog());
+els.backToCatalogBtn.addEventListener('click', () => openCatalog());
+
+els.navLinks.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.nav;
+    if (target === 'catalog') openCatalog();
+    else if (TESTS[target]) openTestIntro(target);
+  });
+});
+
+els.catalogCards.forEach((el) => {
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const testId = el.dataset.openTest;
+    if (TESTS[testId]) openTestIntro(testId);
+  });
 });
 
 els.startFullBtn.addEventListener('click', () => startTest('full'));
 els.startQuickBtn.addEventListener('click', () => startTest('quick'));
 
 els.resumeBtn.addEventListener('click', () => {
-  const saved = loadSavedProgress();
+  const saved = loadSavedProgress(state.activeTestId);
   if (saved) startTest(saved.mode || 'full', saved);
 });
 
 els.discardSavedBtn.addEventListener('click', () => {
-  clearSavedProgress();
+  clearSavedProgress(state.activeTestId);
   refreshResumeBanner();
   showToast('Сохранённый прогресс очищен');
 });
@@ -583,51 +775,53 @@ els.prevBtn.addEventListener('click', () => {
 });
 
 els.quitBtn.addEventListener('click', () => {
-  refreshResumeBanner();
-  showView('intro');
+  openTestIntro(state.activeTestId);
 });
 
 els.retakeBtn.addEventListener('click', () => {
-  if (history.replaceState) {
-    history.replaceState(null, '', location.pathname + location.search);
-  }
-  refreshResumeBanner();
-  showView('intro');
+  openTestIntro(state.activeTestId);
 });
 
 els.shareLinkBtn.addEventListener('click', () => {
-  copyText(location.href, 'Ссылка на ваш профиль скопирована');
+  copyText(location.href, 'Ссылка на ваш результат скопирована');
 });
 
 els.copyGeminiBtn.addEventListener('click', () => {
   if (!state.lastResult) return;
-  const prompt = generateGeminiPrompt(state.lastResult);
+  const test = TESTS[state.lastResult.testId];
+  const prompt = test.buildGeminiPrompt(state.lastResult);
   copyText(prompt, 'Промпт и результаты скопированы! Вставьте их в Gemini');
 });
 
 els.downloadMdBtn.addEventListener('click', () => {
   if (!state.lastResult) return;
-  const md = generateGeminiPrompt(state.lastResult);
-  downloadFile('big-five-ocean-results.md', md, 'text/markdown;charset=utf-8');
-  showToast('Файл big-five-ocean-results.md скачан');
+  const test = TESTS[state.lastResult.testId];
+  const md = test.buildGeminiPrompt(state.lastResult);
+  const filename = `${state.lastResult.testId}-results.md`;
+  downloadFile(filename, md, 'text/markdown;charset=utf-8');
+  showToast(`Файл ${filename} скачан`);
 });
 
 els.downloadJsonBtn.addEventListener('click', () => {
   if (!state.lastResult) return;
+  const filename = `${state.lastResult.testId}-results.json`;
   downloadFile(
-    'big-five-ocean-results.json',
+    filename,
     JSON.stringify(state.lastResult, null, 2),
     'application/json;charset=utf-8'
   );
-  showToast('Файл big-five-ocean-results.json скачан');
+  showToast(`Файл ${filename} скачан`);
 });
 
 // Горячие клавиши во время теста
 document.addEventListener('keydown', (e) => {
   if (!els.quizView.classList.contains('active')) return;
-  if (['1', '2', '3', '4', '5'].includes(e.key)) {
+  const test = getActiveTest();
+  const maxKey = test.config.maxScorePerItem;
+  const num = Number(e.key);
+  if (/^[1-9]$/.test(e.key) && num >= 1 && num <= maxKey) {
     const q = state.questionList[state.currentIndex];
-    if (q) selectAnswer(q.id, Number(e.key));
+    if (q) selectAnswer(q.id, num);
   } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
     if (state.currentIndex > 0) {
       e.preventDefault();
@@ -638,8 +832,14 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Поддержка кнопок Назад/Вперёд в браузере
+window.addEventListener('hashchange', () => {
+  if (!tryRestoreFromHash()) {
+    openCatalog(false);
+  }
+});
+
 // Инициализация
-if (!tryRestoreSharedFromHash()) {
-  refreshResumeBanner();
-  showView('intro');
+if (!tryRestoreFromHash()) {
+  openCatalog(false);
 }

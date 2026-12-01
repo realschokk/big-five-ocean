@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Большая пятёрка (Big Five / OCEAN) — научный тест личности</title>
-  <meta name="description" content="Научно признанный тест личности Big Five (OCEAN) на основе IPIP-50: 5 шкал, наглядный профиль и готовый экспорт результатов в Gemini для персонального разбора.">
+  <title>PsyLab — Научные тесты без воды: Big Five (OCEAN) и Шкала любви Стернберга</title>
+  <meta name="description" content="Два научно признанных теста без эзотерики: Большая пятёрка (Big Five / OCEAN) и Треугольная теория любви Роберта Стернберга. Наглядные графики и готовый экспорт в Gemini.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,72 +17,101 @@
   <main class="container">
     <header class="topbar">
       <div class="brand" id="brandHome" role="button" tabindex="0">
-        <span class="brand-badge">OCEAN</span>
-        <span class="brand-title">Big Five</span>
+        <span class="brand-badge">PsyLab</span>
+        <span class="brand-title">Научные тесты</span>
       </div>
-      <div class="topbar-meta">IPIP-50 · Научная методика</div>
+
+      <nav class="nav-menu" aria-label="Меню тестов">
+        <button type="button" class="nav-link active" data-nav="catalog">Все тесты</button>
+        <button type="button" class="nav-link" data-nav="big5">Большая пятёрка</button>
+        <button type="button" class="nav-link" data-nav="sternberg">Шкала любви Стернберга</button>
+      </nav>
     </header>
 
-    <!-- ЭКРАН 1: ПРИВЕТСТВИЕ -->
-    <section id="introView" class="view active">
-      <div class="hero-card">
-        <div class="pill">Психометрика без эзотерики</div>
-        <h1>Большая пятёрка <span class="accent-text">(Big Five / OCEAN)</span></h1>
+    <!-- ЭКРАН 0: КАТАЛОГ ТЕСТОВ -->
+    <section id="catalogView" class="view active">
+      <div class="catalog-hero">
+        <div class="pill">Психометрика вместо гороскопов</div>
+        <h1>Тесты, которые реально <span class="accent-text">признают учёные</span></h1>
         <p class="lead">
-          Единственный тест личности, который реально признают учёные, в отличие от всякой попсовой соционики и MBTI.
-          Разложит вас по пяти шкалам: открытость новому, добросовестность, экстраверсия, доброжелательность и нейротизм
-          (то есть насколько у кого кукуха склонна к панике).
+          Никакой попсовой соционики и эзотерики — только проверенные методики с математическим подсчётом шкал,
+          визуализацией профиля и готовым экспортом результатов в <strong>Gemini</strong> для глубокого личного разбора.
         </p>
-        <p class="lead-sub">
-          Помогает понять, почему один хочет в пятницу тусить до утра, а второй — сдохнуть под пледом.
-        </p>
+      </div>
 
-        <div class="ocean-grid">
-          <div class="ocean-chip" style="--c: #8b5cf6">
-            <strong>O</strong>
-            <div>
-              <span>Открытость новому</span>
-              <small>любознательность vs практичность</small>
-            </div>
+      <div class="catalog-grid">
+        <article class="test-card" data-open-test="big5">
+          <div class="test-card-top">
+            <span class="pill">Личность · IPIP-50</span>
+            <span class="test-meta-chip">20 или 50 вопросов</span>
           </div>
-          <div class="ocean-chip" style="--c: #10b981">
-            <strong>C</strong>
-            <div>
-              <span>Добросовестность</span>
-              <small>план и порядок vs спонтанность</small>
-            </div>
+          <h2>Большая пятёрка <span class="accent-text">(Big Five / OCEAN)</span></h2>
+          <p class="test-card-desc">
+            Единственный тест личности, который реально признают учёные. Разложит вас по пяти шкалам:
+            открытость новому, добросовестность, экстраверсия, доброжелательность и нейротизм.
+          </p>
+          <div class="test-card-tags">
+            <span>Открытость</span>
+            <span>Добросовестность</span>
+            <span>Экстраверсия</span>
+            <span>Доброжелательность</span>
+            <span>Нейротизм</span>
           </div>
-          <div class="ocean-chip" style="--c: #f59e0b">
-            <strong>E</strong>
-            <div>
-              <span>Экстраверсия</span>
-              <small>движ с людьми vs тишина дома</small>
-            </div>
+          <div class="test-card-footer">
+            <button type="button" class="btn btn-primary" data-open-test="big5">Открыть тест →</button>
           </div>
-          <div class="ocean-chip" style="--c: #ec4899">
-            <strong>A</strong>
-            <div>
-              <span>Доброжелательность</span>
-              <small>эмпатия и компромисс vs прямолинейность</small>
-            </div>
+        </article>
+
+        <article class="test-card test-card-love" data-open-test="sternberg">
+          <div class="test-card-top">
+            <span class="pill pill-love">Отношения · STLS-45</span>
+            <span class="test-meta-chip">15 или 45 вопросов</span>
           </div>
-          <div class="ocean-chip" style="--c: #ef4444">
-            <strong>N</strong>
-            <div>
-              <span>Нейротизм</span>
-              <small>тревожность и стресс vs дзен</small>
-            </div>
+          <h2>Треугольная теория любви <span class="accent-love">Роберта Стернберга</span></h2>
+          <p class="test-card-desc">
+            Самая уважаемая в науке штука про романтику, без всякой воды. Измеряет ваши отношения по трём осям:
+            Интимность, Страсть и Обязательства — сразу видно, что у кого в приоритете прямо сейчас.
+          </p>
+          <div class="test-card-tags">
+            <span>Интимность</span>
+            <span>Страсть</span>
+            <span>Обязательства</span>
+            <span>8 типов любви</span>
           </div>
+          <div class="test-card-footer">
+            <button type="button" class="btn btn-primary btn-love" data-open-test="sternberg">Открыть тест →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 1: ОПИСАНИЕ ВЫБРАННОГО ТЕСТА -->
+    <section id="introView" class="view">
+      <div class="hero-card">
+        <div class="intro-top-bar">
+          <div class="pill" id="introBadge">OCEAN</div>
+          <button type="button" id="backToCatalogBtn" class="btn btn-ghost btn-sm">← Все тесты</button>
+        </div>
+
+        <h1 id="introTitle"></h1>
+        <p id="introLead" class="lead"></p>
+        <p id="introLeadSub" class="lead-sub"></p>
+
+        <div id="introTraitsGrid" class="ocean-grid"></div>
+
+        <div id="partnerInputWrap" class="partner-input-wrap hidden">
+          <label for="partnerNameInput">Имя партнёра или название пары (необязательно — для персонализации отчёта):</label>
+          <input id="partnerNameInput" type="text" maxlength="40" placeholder="Например: Саша">
         </div>
 
         <div class="start-actions">
           <button id="startFullBtn" class="btn btn-primary btn-lg">
-            Пройти полный тест (50 вопросов)
-            <span class="btn-sub">~4 минуты · максимальная точность</span>
+            <span id="startFullTitle">Пройти полный тест</span>
+            <span id="startFullSub" class="btn-sub"></span>
           </button>
           <button id="startQuickBtn" class="btn btn-secondary btn-lg">
-            Быстрая версия (20 вопросов)
-            <span class="btn-sub">~1.5 минуты · сбалансированный срез</span>
+            <span id="startQuickTitle">Быстрая версия</span>
+            <span id="startQuickSub" class="btn-sub"></span>
           </button>
         </div>
 
@@ -106,7 +135,7 @@
       <div class="quiz-card">
         <div class="quiz-header">
           <div class="progress-meta">
-            <span id="questionCounter">Вопрос 1 из 50</span>
+            <span id="questionCounter">Вопрос 1</span>
             <span id="progressPercent">0%</span>
           </div>
           <div class="progress-track">
@@ -115,14 +144,17 @@
         </div>
 
         <div class="question-stage" id="questionStage">
-          <div class="question-prompt-label">Насколько точно это описывает вас обычно?</div>
+          <div class="question-prompt-row">
+            <span id="questionPromptLabel" class="question-prompt-label"></span>
+            <span id="quizPartnerTag" class="quiz-partner-tag hidden"></span>
+          </div>
           <h2 id="questionText" class="question-text"></h2>
           <div id="optionsContainer" class="options-list" role="radiogroup" aria-label="Варианты ответа"></div>
         </div>
 
         <div class="quiz-footer">
           <button id="prevBtn" class="btn btn-ghost">← Назад</button>
-          <div class="kbd-hint">Горячие клавиши: <kbd>1</kbd>–<kbd>5</kbd>, <kbd>←</kbd></div>
+          <div class="kbd-hint" id="kbdHint">Горячие клавиши: <kbd>1</kbd>–<kbd>5</kbd>, <kbd>←</kbd></div>
           <button id="quitBtn" class="btn btn-ghost">Выйти</button>
         </div>
       </div>
@@ -133,8 +165,8 @@
       <div class="results-header-card">
         <div class="results-top-row">
           <div>
-            <div class="pill" id="resultModeBadge">Полный тест · IPIP-50</div>
-            <h2>Ваш профиль Большой пятёрки</h2>
+            <div class="pill" id="resultModeBadge">Результат</div>
+            <h2 id="resultsTitle">Ваш профиль</h2>
           </div>
           <div class="results-top-actions">
             <button id="shareLinkBtn" class="btn btn-secondary btn-sm">Скопировать ссылку</button>
@@ -144,12 +176,12 @@
 
         <div class="results-hero-grid">
           <div class="radar-wrap">
-            <svg id="radarChart" viewBox="0 0 360 340" class="radar-svg" aria-label="Радар-диаграмма OCEAN"></svg>
+            <svg id="radarChart" viewBox="0 0 360 340" class="radar-svg" aria-label="График профиля"></svg>
           </div>
           <div class="bars-wrap" id="traitBars"></div>
         </div>
 
-        <div class="friday-card" id="fridayCard"></div>
+        <div class="friday-card" id="verdictCard"></div>
       </div>
 
       <!-- ИНТЕГРАЦИЯ С GEMINI -->
@@ -158,9 +190,8 @@
           <div>
             <div class="pill pill-gemini">Индивидуальный AI-разбор</div>
             <h3>Загрузить результаты в Gemini</h3>
-            <p class="gemini-desc">
-              Получите подробный психологический портрет, разбор сочетания ваших шкал (как они усиливают или компенсируют друг друга),
-              слепые зоны, подходящие роли в работе и практические советы — без гороскопов и воды.
+            <p class="gemini-desc" id="geminiDesc">
+              Получите подробный разбор сочетания ваших шкал, сильных сторон, слепых зон и практических шагов — без гороскопов и воды.
             </p>
           </div>
         </div>

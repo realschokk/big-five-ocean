@@ -65,8 +65,10 @@ html, body {
 
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 14px;
   margin-bottom: 28px;
 }
 
@@ -94,9 +96,40 @@ html, body {
   letter-spacing: -0.01em;
 }
 
-.topbar-meta {
-  font-size: 13px;
+.nav-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  background: rgba(20, 25, 36, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+}
+
+.nav-link {
+  appearance: none;
+  border: none;
+  background: transparent;
   color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.nav-link:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-link.active {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(124, 58, 237, 0.9));
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
 }
 
 .view {
@@ -746,7 +779,248 @@ kbd {
   transform: translateX(-50%) translateY(0);
 }
 
+/* КАТАЛОГ ТЕСТОВ */
+.catalog-hero {
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 36px 40px;
+  margin-bottom: 20px;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 18px;
+}
+
+.test-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.test-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(165, 180, 252, 0.35);
+}
+
+.test-card-love:hover {
+  border-color: rgba(244, 63, 94, 0.42);
+}
+
+.test-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.test-card-top .pill {
+  margin-bottom: 0;
+}
+
+.pill-love {
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(244, 63, 94, 0.32);
+}
+
+.accent-love {
+  background: linear-gradient(135deg, #fb7185, #fb923c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-love {
+  background: linear-gradient(135deg, #e11d48, #f97316);
+  border-color: rgba(253, 164, 175, 0.35);
+  box-shadow: 0 10px 26px rgba(225, 29, 72, 0.28);
+}
+
+.btn-love:hover {
+  background: linear-gradient(135deg, #f43f5e, #fb923c);
+}
+
+.test-meta-chip {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.test-card h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.test-card-desc {
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  color: #cfd7e6;
+  flex: 1;
+}
+
+.test-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.test-card-tags span {
+  font-size: 12px;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.test-card-footer {
+  display: flex;
+}
+
+.intro-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.intro-top-bar .pill {
+  margin-bottom: 0;
+}
+
+.partner-input-wrap {
+  margin-bottom: 22px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.22);
+  display: grid;
+  gap: 8px;
+}
+
+.partner-input-wrap label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #e2e8f0;
+}
+
+.partner-input-wrap input {
+  width: 100%;
+  max-width: 340px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(11, 14, 20, 0.72);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.partner-input-wrap input:focus {
+  border-color: #fb7185;
+}
+
+.question-prompt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.question-prompt-row .question-prompt-label {
+  margin-bottom: 0;
+}
+
+.quiz-partner-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.28);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* 9-БАЛЛЬНАЯ ШКАЛА СТЕРНБЕРГА */
+.scale9-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.scale9-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.scale9-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 58px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.scale9-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-2px);
+}
+
+.scale9-btn.selected {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.35), rgba(249, 115, 22, 0.35));
+  border-color: #fb7185;
+  box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.5);
+}
+
+.scale9-anchors {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  padding: 0 4px;
+}
+
+.scale9-current-label {
+  text-align: center;
+  font-size: 13.5px;
+  color: #fda4af;
+  min-height: 20px;
+  font-weight: 500;
+}
+
 @media (max-width: 780px) {
+  .catalog-hero,
   .hero-card,
   .quiz-card,
   .results-header-card,
@@ -756,6 +1030,16 @@ kbd {
 
   .results-hero-grid {
     grid-template-columns: 1fr;
+  }
+
+  .scale9-grid {
+    gap: 5px;
+  }
+
+  .scale9-btn {
+    height: 48px;
+    font-size: 15px;
+    border-radius: 10px;
   }
 
   .kbd-hint {
