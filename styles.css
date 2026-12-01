@@ -818,6 +818,10 @@ kbd {
   border-color: rgba(244, 63, 94, 0.42);
 }
 
+.test-card-colors:hover {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
 .test-card-top {
   display: flex;
   align-items: center;
@@ -836,8 +840,21 @@ kbd {
   border-color: rgba(244, 63, 94, 0.32);
 }
 
+.pill-colors {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.32);
+}
+
 .accent-love {
   background: linear-gradient(135deg, #fb7185, #fb923c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.accent-colors {
+  background: linear-gradient(135deg, #fbbf24, #f43f5e);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -851,6 +868,16 @@ kbd {
 
 .btn-love:hover {
   background: linear-gradient(135deg, #f43f5e, #fb923c);
+}
+
+.btn-colors {
+  background: linear-gradient(135deg, #d97706, #db2777);
+  border-color: rgba(252, 211, 77, 0.35);
+  box-shadow: 0 10px 26px rgba(217, 119, 6, 0.28);
+}
+
+.btn-colors:hover {
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
 }
 
 .test-meta-chip {

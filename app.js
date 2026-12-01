@@ -18,6 +18,16 @@ import {
   buildSternbergGeminiPrompt
 } from './data/sternberg.js';
 
+import {
+  LOVE_STYLES_CONFIG,
+  LOVE_STYLES_TRAITS,
+  LOVE_STYLES_OPTIONS,
+  LOVE_STYLES_QUESTIONS,
+  LOVE_STYLES_QUICK_IDS,
+  buildLoveStylesVerdict,
+  buildLoveStylesGeminiPrompt
+} from './data/loveStyles.js';
+
 const TESTS = {
   big5: {
     config: BIG_FIVE_CONFIG,
@@ -36,6 +46,15 @@ const TESTS = {
     quickIds: STERNBERG_QUICK_IDS,
     buildVerdict: buildSternbergVerdict,
     buildGeminiPrompt: buildSternbergGeminiPrompt
+  },
+  lovestyles: {
+    config: LOVE_STYLES_CONFIG,
+    traits: LOVE_STYLES_TRAITS,
+    options: LOVE_STYLES_OPTIONS,
+    questions: LOVE_STYLES_QUESTIONS,
+    quickIds: LOVE_STYLES_QUICK_IDS,
+    buildVerdict: buildLoveStylesVerdict,
+    buildGeminiPrompt: buildLoveStylesGeminiPrompt
   }
 };
 
@@ -198,11 +217,13 @@ function openTestIntro(testId, updateHash = true) {
   const test = getActiveTest();
   const { config, traits } = test;
   const isLove = testId === 'sternberg';
+  const isColors = testId === 'lovestyles';
 
   els.introBadge.textContent = config.badge;
-  els.introBadge.className = isLove ? 'pill pill-love' : 'pill';
+  els.introBadge.className = isLove ? 'pill pill-love' : isColors ? 'pill pill-colors' : 'pill';
 
-  els.introTitle.innerHTML = `${config.title} <span class="${isLove ? 'accent-love' : 'accent-text'}">${config.titleAccent}</span>`;
+  const accentCls = isLove ? 'accent-love' : isColors ? 'accent-colors' : 'accent-text';
+  els.introTitle.innerHTML = `${config.title} <span class="${accentCls}">${config.titleAccent}</span>`;
   els.introLead.textContent = config.lead;
   els.introLeadSub.textContent = config.leadSub;
 
@@ -231,7 +252,11 @@ function openTestIntro(testId, updateHash = true) {
 
   els.startFullTitle.textContent = config.fullLabel;
   els.startFullSub.textContent = config.fullSub;
-  els.startFullBtn.className = isLove ? 'btn btn-primary btn-love btn-lg' : 'btn btn-primary btn-lg';
+  els.startFullBtn.className = isLove
+    ? 'btn btn-primary btn-love btn-lg'
+    : isColors
+      ? 'btn btn-primary btn-colors btn-lg'
+      : 'btn btn-primary btn-lg';
 
   els.startQuickTitle.textContent = config.quickLabel;
   els.startQuickSub.textContent = config.quickSub;
@@ -497,10 +522,11 @@ function renderPolygonChart(test, traits) {
   };
 
   const isLove = test.config.id === 'sternberg';
-  const c1 = isLove ? '#38bdf8' : '#8b5cf6';
-  const c2 = isLove ? '#f43f5e' : '#6366f1';
-  const c3 = isLove ? '#10b981' : '#ec4899';
-  const strokeCol = isLove ? '#fda4af' : '#a5b4fc';
+  const isColors = test.config.id === 'lovestyles';
+  const c1 = isLove ? '#38bdf8' : isColors ? '#f59e0b' : '#8b5cf6';
+  const c2 = isLove ? '#f43f5e' : isColors ? '#ec4899' : '#6366f1';
+  const c3 = isLove ? '#10b981' : isColors ? '#10b981' : '#ec4899';
+  const strokeCol = isLove ? '#fda4af' : isColors ? '#fcd34d' : '#a5b4fc';
 
   let html = `
     <defs>
@@ -559,10 +585,11 @@ function renderResults(result) {
   const { config, traits: traitsMeta } = test;
   const { traits, mode, totalQuestions, extra } = result;
   const isLove = result.testId === 'sternberg';
+  const isColors = result.testId === 'lovestyles';
 
   setActiveNav(result.testId);
 
-  els.resultModeBadge.className = isLove ? 'pill pill-love' : 'pill';
+  els.resultModeBadge.className = isLove ? 'pill pill-love' : isColors ? 'pill pill-colors' : 'pill';
   if (mode === 'shared') {
     els.resultModeBadge.textContent = `${config.menuTitle} · По ссылке`;
   } else if (mode === 'quick') {
@@ -573,11 +600,15 @@ function renderResults(result) {
 
   els.resultsTitle.textContent = isLove
     ? 'Ваш треугольник любви по Стернбергу'
-    : 'Ваш профиль Большой пятёрки';
+    : isColors
+      ? 'Ваша палитра стилей любви'
+      : 'Ваш профиль Большой пятёрки';
 
   els.geminiDesc.textContent = isLove
     ? 'Получите разбор формы вашего треугольника, что сейчас доминирует, чего не хватает и какие вопросы стоит обсудить с партнёром — без штампов и воды.'
-    : 'Получите подробный психологический портрет, разбор сочетания ваших шкал, слепые зоны, подходящие роли в работе и практические советы — без гороскопов и воды.';
+    : isColors
+      ? 'Получите разбор вашего ведущего любовного сценария, совместимости с другими цветами любви и того, что вас зажигает или душит в отношениях.'
+      : 'Получите подробный психологический портрет, разбор сочетания ваших шкал, слепые зоны, подходящие роли в работе и практические советы — без гороскопов и воды.';
 
   renderPolygonChart(test, traits);
 
