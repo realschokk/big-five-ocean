@@ -822,6 +822,26 @@ kbd {
   border-color: rgba(245, 158, 11, 0.45);
 }
 
+.test-card-attach:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.test-card-conflict:hover {
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.test-card-values:hover {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.test-card-lang:hover {
+  border-color: rgba(236, 72, 153, 0.45);
+}
+
+.test-card-chrono:hover {
+  border-color: rgba(234, 179, 8, 0.45);
+}
+
 .test-card-top {
   display: flex;
   align-items: center;
@@ -846,6 +866,36 @@ kbd {
   border-color: rgba(245, 158, 11, 0.32);
 }
 
+.pill-attach {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.32);
+}
+
+.pill-conflict {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.32);
+}
+
+.pill-values {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+.pill-lang {
+  color: #f9a8d4;
+  background: rgba(236, 72, 153, 0.14);
+  border-color: rgba(236, 72, 153, 0.32);
+}
+
+.pill-chrono {
+  color: #fde047;
+  background: rgba(234, 179, 8, 0.14);
+  border-color: rgba(234, 179, 8, 0.32);
+}
+
 .accent-love {
   background: linear-gradient(135deg, #fb7185, #fb923c);
   -webkit-background-clip: text;
@@ -855,6 +905,41 @@ kbd {
 
 .accent-colors {
   background: linear-gradient(135deg, #fbbf24, #f43f5e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.accent-attach {
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.accent-conflict {
+  background: linear-gradient(135deg, #f87171, #fb923c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.accent-values {
+  background: linear-gradient(135deg, #34d399, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.accent-lang {
+  background: linear-gradient(135deg, #f472b6, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.accent-chrono {
+  background: linear-gradient(135deg, #facc15, #fb923c);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -878,6 +963,56 @@ kbd {
 
 .btn-colors:hover {
   background: linear-gradient(135deg, #f59e0b, #ec4899);
+}
+
+.btn-attach {
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  border-color: rgba(125, 211, 252, 0.35);
+  box-shadow: 0 10px 26px rgba(2, 132, 199, 0.28);
+}
+
+.btn-attach:hover {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+}
+
+.btn-conflict {
+  background: linear-gradient(135deg, #dc2626, #ea580c);
+  border-color: rgba(252, 165, 165, 0.35);
+  box-shadow: 0 10px 26px rgba(220, 38, 38, 0.28);
+}
+
+.btn-conflict:hover {
+  background: linear-gradient(135deg, #ef4444, #f97316);
+}
+
+.btn-values {
+  background: linear-gradient(135deg, #059669, #0891b2);
+  border-color: rgba(110, 231, 183, 0.35);
+  box-shadow: 0 10px 26px rgba(5, 150, 105, 0.28);
+}
+
+.btn-values:hover {
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+}
+
+.btn-lang {
+  background: linear-gradient(135deg, #db2777, #7c3aed);
+  border-color: rgba(249, 168, 212, 0.35);
+  box-shadow: 0 10px 26px rgba(219, 39, 119, 0.28);
+}
+
+.btn-lang:hover {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+}
+
+.btn-chrono {
+  background: linear-gradient(135deg, #ca8a04, #ea580c);
+  border-color: rgba(253, 224, 71, 0.35);
+  box-shadow: 0 10px 26px rgba(202, 138, 4, 0.28);
+}
+
+.btn-chrono:hover {
+  background: linear-gradient(135deg, #eab308, #f97316);
 }
 
 .test-meta-chip {
@@ -1046,7 +1181,71 @@ kbd {
   font-weight: 500;
 }
 
+/* ПАРНЫЙ ВЫБОР A/B (TKI И 5 ЯЗЫКОВ ЛЮБВИ) */
+.ab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+  padding: 20px;
+  min-height: 138px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.ab-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-2px);
+}
+
+.ab-btn.selected {
+  background: rgba(99, 102, 241, 0.2);
+  border-color: #818cf8;
+  box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.45);
+}
+
+.ab-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+}
+
+.ab-btn.selected .ab-badge {
+  background: #6366f1;
+  color: #fff;
+}
+
 @media (max-width: 780px) {
+  .ab-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ab-btn {
+    min-height: 92px;
+  }
   .catalog-hero,
   .hero-card,
   .quiz-card,

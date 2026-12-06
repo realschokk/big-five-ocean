@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PsyLab — Научные тесты без воды: Big Five, Шкала любви Стернберга и Стили любви</title>
-  <meta name="description" content="Три научно признанных теста без эзотерики: Большая пятёрка (Big Five / OCEAN), Треугольная теория любви Стернберга и Стили любви Джона Ли (LAS). Наглядные графики и готовый экспорт в Gemini.">
+  <title>PsyLab — 8 научных тестов без воды для себя и пары</title>
+  <meta name="description" content="Научные тесты личности, отношений, привязанности, конфликтов, ценностей и хронотипа без эзотерики — с графиками и готовым экспортом в Gemini.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -22,10 +22,15 @@
       </div>
 
       <nav class="nav-menu" aria-label="Меню тестов">
-        <button type="button" class="nav-link active" data-nav="catalog">Все тесты</button>
-        <button type="button" class="nav-link" data-nav="big5">Большая пятёрка</button>
-        <button type="button" class="nav-link" data-nav="sternberg">Шкала любви Стернберга</button>
+        <button type="button" class="nav-link active" data-nav="catalog">Все тесты (8)</button>
+        <button type="button" class="nav-link" data-nav="big5">Big Five</button>
+        <button type="button" class="nav-link" data-nav="sternberg">Стернберг</button>
         <button type="button" class="nav-link" data-nav="lovestyles">Стили любви</button>
+        <button type="button" class="nav-link" data-nav="attachment">Привязанность</button>
+        <button type="button" class="nav-link" data-nav="conflict">Конфликты</button>
+        <button type="button" class="nav-link" data-nav="values">Ценности</button>
+        <button type="button" class="nav-link" data-nav="lovelanguages">5 языков</button>
+        <button type="button" class="nav-link" data-nav="chronotype">Хронотип</button>
       </nav>
     </header>
 
@@ -35,8 +40,8 @@
         <div class="pill">Психометрика вместо гороскопов</div>
         <h1>Тесты, которые реально <span class="accent-text">признают учёные</span></h1>
         <p class="lead">
-          Никакой попсовой соционики и эзотерики — только проверенные методики с математическим подсчётом шкал,
-          визуализацией профиля и готовым экспортом результатов в <strong>Gemini</strong> для глубокого личного разбора.
+          Никакой попсовой соционики и эзотерики — 8 проверенных методик про личность, отношения, привязанность, ссоры, ценности и биоритмы.
+          Отлично подходят, чтобы пройти вдвоём, сравнить профили и загрузить результаты в <strong>Gemini</strong>.
         </p>
       </div>
 
@@ -48,15 +53,11 @@
           </div>
           <h2>Большая пятёрка <span class="accent-text">(Big Five / OCEAN)</span></h2>
           <p class="test-card-desc">
-            Единственный тест личности, который реально признают учёные. Разложит вас по пяти шкалам:
-            открытость новому, добросовестность, экстраверсия, доброжелательность и нейротизм.
+            Единственный тест личности, который реально признают учёные. Разложит по пяти шкалам: открытость новому,
+            добросовестность, экстраверсия, доброжелательность и нейротизм.
           </p>
           <div class="test-card-tags">
-            <span>Открытость</span>
-            <span>Добросовестность</span>
-            <span>Экстраверсия</span>
-            <span>Доброжелательность</span>
-            <span>Нейротизм</span>
+            <span>Открытость</span><span>Добросовестность</span><span>Экстраверсия</span><span>Доброжелательность</span><span>Нейротизм</span>
           </div>
           <div class="test-card-footer">
             <button type="button" class="btn btn-primary" data-open-test="big5">Открыть тест →</button>
@@ -70,14 +71,11 @@
           </div>
           <h2>Треугольная теория любви <span class="accent-love">Роберта Стернберга</span></h2>
           <p class="test-card-desc">
-            Самая уважаемая в науке штука про романтику, без всякой воды. Измеряет ваши отношения по трём осям:
-            Интимность, Страсть и Обязательства — сразу видно, что у кого в приоритете прямо сейчас.
+            Измеряет отношения по трём осям: Интимность, Страсть и Обязательства — сразу видно, что у кого в приоритете
+            прямо сейчас и чего не хватает.
           </p>
           <div class="test-card-tags">
-            <span>Интимность</span>
-            <span>Страсть</span>
-            <span>Обязательства</span>
-            <span>8 типов любви</span>
+            <span>Интимность</span><span>Страсть</span><span>Обязательства</span><span>8 типов любви</span>
           </div>
           <div class="test-card-footer">
             <button type="button" class="btn btn-primary btn-love" data-open-test="sternberg">Открыть тест →</button>
@@ -91,19 +89,104 @@
           </div>
           <h2>Стили любви <span class="accent-colors">Джона Алана Ли</span></h2>
           <p class="test-card-desc">
-            Классика психологии, которая читается очень весело. Показывает ваш любовный сценарий по 6 типам:
-            Эрос, Людус, Сторге, Прагма, Мания и Агапе — кто хочет фейерверков, а кто строит уют через дружбу.
+            Показывает ваш сценарий любви по 6 типам: Эрос, Людус, Сторге, Прагма, Мания и Агапе — кто хочет
+            фейерверков, а кто строит уют через дружбу.
           </p>
           <div class="test-card-tags">
-            <span>Эрос</span>
-            <span>Людус</span>
-            <span>Сторге</span>
-            <span>Прагма</span>
-            <span>Мания</span>
-            <span>Агапе</span>
+            <span>Эрос</span><span>Людус</span><span>Сторге</span><span>Прагма</span><span>Мания</span><span>Агапе</span>
           </div>
           <div class="test-card-footer">
             <button type="button" class="btn btn-primary btn-colors" data-open-test="lovestyles">Открыть тест →</button>
+          </div>
+        </article>
+
+        <article class="test-card test-card-attach" data-open-test="attachment">
+          <div class="test-card-top">
+            <span class="pill pill-attach">Привязанность · ECR-S</span>
+            <span class="test-meta-chip">12 вопросов</span>
+          </div>
+          <h2>Тип привязанности <span class="accent-attach">в отношениях</span></h2>
+          <p class="test-card-desc">
+            Золотой стандарт психологии отношений. Объясняет, почему один в ссоре хочет срочно всё обсудить и обняться,
+            а второй — закрыться и помолчать.
+          </p>
+          <div class="test-card-tags">
+            <span>Надёжный</span><span>Тревожный</span><span>Избегающий</span><span>2D-квадрант</span>
+          </div>
+          <div class="test-card-footer">
+            <button type="button" class="btn btn-primary btn-attach" data-open-test="attachment">Открыть тест →</button>
+          </div>
+        </article>
+
+        <article class="test-card test-card-conflict" data-open-test="conflict">
+          <div class="test-card-top">
+            <span class="pill pill-conflict">Споры · TKI-30</span>
+            <span class="test-meta-chip">10 или 30 пар</span>
+          </div>
+          <h2>Стили в конфликте <span class="accent-conflict">Томаса — Килманна</span></h2>
+          <p class="test-card-desc">
+            5 стратегий поведения в ссорах: соперничество, сотрудничество, компромисс, избегание и приспособление.
+            Показывает, как вам договариваться без взрывов.
+          </p>
+          <div class="test-card-tags">
+            <span>Соперничество</span><span>Сотрудничество</span><span>Компромисс</span><span>Избегание</span><span>Приспособление</span>
+          </div>
+          <div class="test-card-footer">
+            <button type="button" class="btn btn-primary btn-conflict" data-open-test="conflict">Открыть тест →</button>
+          </div>
+        </article>
+
+        <article class="test-card test-card-values" data-open-test="values">
+          <div class="test-card-top">
+            <span class="pill pill-values">Ценности · PVQ-21</span>
+            <span class="test-meta-chip">21 портрет</span>
+          </div>
+          <h2>Ценности <span class="accent-values">Шалома Шварца</span></h2>
+          <p class="test-card-desc">
+            10 базовых жизненных ориентиров — от свободы, драйва и гедонизма до безопасности, традиций и заботы.
+            Отвечает, совпадёте ли вы по-крупному.
+          </p>
+          <div class="test-card-tags">
+            <span>Самостоятельность</span><span>Гедонизм</span><span>Достижения</span><span>Безопасность</span><span>+6</span>
+          </div>
+          <div class="test-card-footer">
+            <button type="button" class="btn btn-primary btn-values" data-open-test="values">Открыть тест →</button>
+          </div>
+        </article>
+
+        <article class="test-card test-card-lang" data-open-test="lovelanguages">
+          <div class="test-card-top">
+            <span class="pill pill-lang">Забота · Чепмен</span>
+            <span class="test-meta-chip">10 или 30 пар</span>
+          </div>
+          <h2>5 языков любви <span class="accent-lang">Гэри Чепмена</span></h2>
+          <p class="test-card-desc">
+            Слова, время, подарки, помощь делом или прикосновения: сразу видно, как каждый из вас выражает заботу
+            и чего ждёт в ответ.
+          </p>
+          <div class="test-card-tags">
+            <span>Слова</span><span>Время</span><span>Подарки</span><span>Дела</span><span>Прикосновения</span>
+          </div>
+          <div class="test-card-footer">
+            <button type="button" class="btn btn-primary btn-lang" data-open-test="lovelanguages">Открыть тест →</button>
+          </div>
+        </article>
+
+        <article class="test-card test-card-chrono" data-open-test="chronotype">
+          <div class="test-card-top">
+            <span class="pill pill-chrono">Биоритмы · MEQ-19</span>
+            <span class="test-meta-chip">5 или 19 вопросов</span>
+          </div>
+          <h2>Хронотип <span class="accent-chrono">Хорна — Остберга</span></h2>
+          <p class="test-card-desc">
+            Научный тест на «жаворонка», «сову» или «голубя». Весело и полезно проходить вдвоём, чтобы не воевать
+            за режим дня и время для разговоров.
+          </p>
+          <div class="test-card-tags">
+            <span>Жаворонок</span><span>Голубь</span><span>Сова</span><span>Окно сна</span>
+          </div>
+          <div class="test-card-footer">
+            <button type="button" class="btn btn-primary btn-chrono" data-open-test="chronotype">Открыть тест →</button>
           </div>
         </article>
       </div>
